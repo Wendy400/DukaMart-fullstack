@@ -1,7 +1,8 @@
 import { createContext, useContext, useState, useEffect } from "react";
 
 const ProductContext = createContext(null);
-const API_URL = "https://json-server-vercel-wa8c.vercel.app/products";
+//const API_URL = "https://json-server-vercel-wa8c.vercel.app/products";
+const API_URL = "http://127.0.0.1:8000/api/products/";
 
 export function ProductProvider({ children }) {
   const [products, setProducts] = useState([])
@@ -71,7 +72,7 @@ async function addProduct(product) {
 async function updateProduct(id, updatedData) {
   try {
     const response = await fetch(
-      `${API_URL}/${id}`,
+      `${API_URL}${id}/`,
       {
         method: "PATCH",
         headers: {
@@ -107,7 +108,7 @@ async function updateProduct(id, updatedData) {
 //function to delete a product. DELETE Method/ delete operation
 async function deleteProduct(id){
     try{
-        const response = await fetch (`${API_URL}/${id}`,
+        const response = await fetch (`${API_URL}${id}/`,
             {
                 method : "DELETE",
             }
