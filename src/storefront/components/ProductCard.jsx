@@ -1,5 +1,26 @@
 
+import { useCartContext } from '../../context/CartContext.jsx';
+
 export default function ProductCard({ product }) {
+
+  const { addToCart, cartItems } = useCartContext();
+
+  // Check whether this product is already in the cart
+  const cartItem = cartItems.find(
+    (item) => String(item.id) === String(product.id)
+  );
+
+  const quantityInCart = cartItem ? cartItem.quantity : 0;
+
+  const isOutOfStock = Number(product.stock) <= 0;
+
+  const isMaxQuantityReached =
+    quantityInCart >= Number(product.stock);
+
+  function handleAddToCart() {
+    addToCart(product);
+  }
+
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
 
@@ -37,19 +58,25 @@ export default function ProductCard({ product }) {
           </span>
 
           <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-            product.stock > 0
-              ? 'bg-green-100 text-green-700'
-              : 'bg-red-100 text-red-700'
+            isOutOfStock
+              ? 'bg-red-100 text-red-700'
+              : 'bg-green-100 text-green-700'
           }`}>
-            {product.stock > 0 ? 'In Stock' : 'Out of Stock'}
+            {isOutOfStock ? 'Out of Stock' : 'In Stock'}
           </span>
         </div>
 
+        {/* Add to cart button */}
         <button
-          disabled={product.stock <= 0}
+          onClick={handleAddToCart}
+          disabled={isOutOfStock || isMaxQuantityReached}
           className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
         >
-          Add to Cart
+          {isOutOfStock
+            ? 'Out of Stock'
+            : isMaxQuantityReached
+              ? 'Maximum Quantity Reached'
+              : '🛒 Add to Cart'}
         </button>
 
       </div>

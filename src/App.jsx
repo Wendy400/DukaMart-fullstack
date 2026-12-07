@@ -9,6 +9,8 @@ import EditProducts from './pages/EditProducts.jsx';
 import StoreLayout from './storefront/StoreLayout.jsx';
 import StoreHome from './storefront/pages/StoreHome.jsx';
 import Shop from './storefront/pages/Shop.jsx';
+import Cart from './storefront/pages/Cart.jsx';
+import Checkout from "./storefront/pages/Checkout";
 import { ThemeContext } from './context/ThemeContext.jsx';
 import './App.css';
 
@@ -46,6 +48,8 @@ export default function App() {
       <Route path="/store" element={<StoreLayout />}>
         <Route index element={<StoreHome />} />
         <Route path="shop" element={<Shop />} />
+        <Route path="cart" element={<Cart />} />
+        <Route path="checkout" element={<Checkout />} />
       </Route>
     </Routes>
 
