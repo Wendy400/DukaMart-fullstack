@@ -43,6 +43,7 @@ INSTALLED_APPS = [
 
     # Our applications
     'products',
+    'orders',
 ]
 
 MIDDLEWARE = [
