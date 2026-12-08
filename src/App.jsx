@@ -1,16 +1,18 @@
 import { useContext } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, Outlet } from 'react-router-dom';
 import SideBar from './components/SideBar.jsx';
 import Home from './pages/Home.jsx';
 import Products from './pages/Products.jsx';
 import AddProducts from './pages/AddProducts.jsx';
 import EditProducts from './pages/EditProducts.jsx';
+import Orders from "./pages/Orders";
 
 import StoreLayout from './storefront/StoreLayout.jsx';
 import StoreHome from './storefront/pages/StoreHome.jsx';
 import Shop from './storefront/pages/Shop.jsx';
 import Cart from './storefront/pages/Cart.jsx';
 import Checkout from "./storefront/pages/Checkout";
+import OrderSuccess from "./storefront/pages/OrderSuccess";
 import { ThemeContext } from './context/ThemeContext.jsx';
 import './App.css';
 
@@ -39,10 +41,14 @@ export default function App() {
 
     <Routes>
       {/* Admin routes */}
+    <Route element={<AdminLayout />}>
       <Route path="/" element={<Home />} />
       <Route path="/products" element={<Products />} />
       <Route path="/products/new" element={<AddProducts />} />
       <Route path="/products/:id/edit" element={<EditProducts />} />
+      <Route path="/orders" element={<Orders />} />
+    </Route>
+
 
       {/* Customer storefront routes */}
       <Route path="/store" element={<StoreLayout />}>
@@ -50,6 +56,7 @@ export default function App() {
         <Route path="shop" element={<Shop />} />
         <Route path="cart" element={<Cart />} />
         <Route path="checkout" element={<Checkout />} />
+        <Route path="order-success" element={<OrderSuccess />} />
       </Route>
     </Routes>
 

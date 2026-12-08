@@ -1,11 +1,10 @@
 import { NavLink } from "react-router-dom";
-import ThemeToggle from "./ThemeToggle"; 
+import ThemeToggle from "./ThemeToggle";
 
 const linkClass = ({ isActive }) =>
-  `flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition duration-200 ${
-    isActive
-      ? "bg-blue-600 text-white shadow-md shadow-blue-900/20"
-      : "text-slate-300 hover:bg-white/10 hover:text-white"
+  `flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition duration-200 ${isActive
+    ? "bg-blue-600 text-white shadow-md shadow-blue-900/20"
+    : "text-slate-300 hover:bg-white/10 hover:text-white"
   }`;
 
 function SideBar() {
@@ -28,6 +27,10 @@ function SideBar() {
 
           <NavLink to="/products/new" end className={linkClass}>
             Add Product
+          </NavLink>
+
+          <NavLink to="/orders" end className={linkClass}>
+            Orders
           </NavLink>
         </nav>
       </div>
