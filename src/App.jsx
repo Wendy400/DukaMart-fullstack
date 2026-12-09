@@ -13,6 +13,9 @@ import Shop from './storefront/pages/Shop.jsx';
 import Cart from './storefront/pages/Cart.jsx';
 import Checkout from "./storefront/pages/Checkout";
 import OrderSuccess from "./storefront/pages/OrderSuccess";
+
+import Register from './auth/Register.jsx';
+import Login from './auth/Login.jsx';
 import { ThemeContext } from './context/ThemeContext.jsx';
 import './App.css';
 
@@ -40,14 +43,17 @@ export default function App() {
   return (
 
     <Routes>
+      <Route path="/register" element={<Register />} />
+      <Route path="/login" element={<Login />} />
+
       {/* Admin routes */}
-    <Route element={<AdminLayout />}>
-      <Route path="/" element={<Home />} />
-      <Route path="/products" element={<Products />} />
-      <Route path="/products/new" element={<AddProducts />} />
-      <Route path="/products/:id/edit" element={<EditProducts />} />
-      <Route path="/orders" element={<Orders />} />
-    </Route>
+      <Route element={<AdminLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/products" element={<Products />} />
+        <Route path="/products/new" element={<AddProducts />} />
+        <Route path="/products/:id/edit" element={<EditProducts />} />
+        <Route path="/orders" element={<Orders />} />
+      </Route>
 
 
       {/* Customer storefront routes */}
