@@ -97,17 +97,13 @@ export default function StoreHome() {
 
       </section>
 
-      {/* Products section placeholder */}
       <section className="mt-2">
-
         <h2 className="mb-2 text-2xl font-extrabold text-slate-800">
           Our Products
         </h2>
-
         <p className="text-sm text-slate-500">
           Explore our collection of quality products.
         </p>
-
       </section>
 
     </div>

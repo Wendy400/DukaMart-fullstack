@@ -1,9 +1,43 @@
 
+import { useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { useProductContext } from '../../context/ProductContext.jsx';
+import CategoryFilter from '../../components/CategoryFilter.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 
 export default function Shop() {
   const { products, loading, error } = useProductContext();
+  const { searchTerm, setSearchTerm } = useOutletContext();
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [stockFilter, setStockFilter] = useState('all');
+
+  const categories = [...new Set(
+    products
+      .map((product) => product.category?.trim())
+      .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b));
+
+  const normalizedSearchTerm = searchTerm.trim().toLocaleLowerCase();
+  const filteredProducts = products.filter((product) => {
+    const searchableFields = [
+      product.name,
+      product.category,
+      product.description,
+      product.sku,
+    ];
+    const matchesSearch = searchableFields.some((field) =>
+      String(field ?? '').toLocaleLowerCase().includes(normalizedSearchTerm)
+    );
+    const matchesCategory =
+      selectedCategory === 'All' || product.category === selectedCategory;
+    const inStock = Number(product.stock) > 0;
+    const matchesStock =
+      stockFilter === 'all' ||
+      (stockFilter === 'in-stock' && inStock) ||
+      (stockFilter === 'out-of-stock' && !inStock);
+
+    return matchesSearch && matchesCategory && matchesStock;
+  });
 
   if (loading) {
     return (
@@ -35,10 +69,30 @@ export default function Shop() {
         </p>
       </div>
 
-      {/* Product count */}
-      <p className="text-sm text-slate-500">
-        Showing {products.length} products
-      </p>
+      <div className="store-product-controls">
+        <CategoryFilter
+          categories={categories}
+          selectedCategory={selectedCategory}
+          onCategoryChange={setSelectedCategory}
+        />
+
+        <label className="store-stock-filter">
+          <span className="sr-only">Filter by stock availability</span>
+          <select
+            value={stockFilter}
+            onChange={(event) => setStockFilter(event.target.value)}
+            aria-label="Filter by stock availability"
+          >
+            <option value="all">All availability</option>
+            <option value="in-stock">In stock</option>
+            <option value="out-of-stock">Out of stock</option>
+          </select>
+        </label>
+
+        <p className="store-product-count" aria-live="polite">
+          Showing {filteredProducts.length} of {products.length} products
+        </p>
+      </div>
 
       {/* Product catalogue */}
       {products.length === 0 ? (
@@ -47,9 +101,27 @@ export default function Shop() {
             No products available at the moment.
           </p>
         </div>
+      ) : filteredProducts.length === 0 ? (
+        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
+          <p className="font-semibold text-slate-800">No matching products found.</p>
+          <p className="mt-2 text-sm text-slate-500">
+            Try a different search or adjust your filters.
+          </p>
+          <button
+            type="button"
+            className="mt-4 font-semibold text-blue-700 hover:text-blue-800"
+            onClick={() => {
+              setSearchTerm('');
+              setSelectedCategory('All');
+              setStockFilter('all');
+            }}
+          >
+            Clear search and filters
+          </button>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((product) => (
+          {filteredProducts.map((product) => (
             <ProductCard
               key={product.id}
               product={product}

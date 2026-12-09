@@ -1,5 +1,7 @@
 
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import './Auth.css';
 
 export default function Register() {
 
@@ -84,114 +86,141 @@ export default function Register() {
 
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4 py-10">
-
-            <div className="w-full max-w-lg rounded-2xl bg-white p-8 shadow-lg">
-
-                <h1 className="mb-2 text-center text-3xl font-bold text-blue-700">
-                    Create Your Account
-                </h1>
-
-                <p className="mb-8 text-center text-slate-500">
-                    Join DukaMart and start shopping.
-                </p>
-                {message && (
-                    <p className="mb-4 rounded-lg bg-green-100 p-3 text-sm text-green-700">
-                        {message}
-                    </p>
-                )}
-
-                {error && (
-                    <p className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
-                        {error}
-                    </p>
-                )}
-
-                <form onSubmit={handleSubmit} className="space-y-4">
-
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-                        <input
-                            type="text"
-                            name="first_name"
-                            placeholder="First Name"
-                            value={formData.first_name}
-                            onChange={handleChange}
-                            required
-                            className="w-full rounded-lg border p-3"
-                        />
-
-                        <input
-                            type="text"
-                            name="last_name"
-                            placeholder="Last Name"
-                            value={formData.last_name}
-                            onChange={handleChange}
-                            required
-                            className="w-full rounded-lg border p-3"
-                        />
-
+        <main className="auth-page">
+            <div className="auth-layout">
+                <aside className="auth-aside">
+                    <Link className="auth-brand" to="/store" aria-label="DukaMart home">
+                        <span className="auth-brand-mark" aria-hidden="true">D</span>
+                        <span>DukaMart</span>
+                    </Link>
+                    <div className="auth-aside-copy">
+                        <p className="auth-aside-eyebrow">Make yourself at home</p>
+                        <h2>Everyday shopping, made a little easier.</h2>
+                        <p>Create an account to find your favorites and keep your shopping in one place.</p>
                     </div>
+                    <p className="auth-aside-footer">Everything you need, closer to home.</p>
+                </aside>
 
-                    <input
-                        type="text"
-                        name="username"
-                        placeholder="Username"
-                        value={formData.username}
-                        onChange={handleChange}
-                        required
-                        className="w-full rounded-lg border p-3"
-                    />
+                <section className="auth-panel" aria-labelledby="register-heading">
+                    <header className="auth-heading">
+                        <h1 id="register-heading">Create your account</h1>
+                        <p>Join DukaMart and get started with a few details.</p>
+                    </header>
 
-                    <input
-                        type="email"
-                        name="email"
-                        placeholder="Email Address"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        className="w-full rounded-lg border p-3"
-                    />
+                    {message && (
+                        <p className="auth-message auth-message-success" role="status">
+                            {message}
+                        </p>
+                    )}
 
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Password"
-                        value={formData.password}
-                        onChange={handleChange}
-                        required
-                        className="w-full rounded-lg border p-3"
-                    />
+                    {error && (
+                        <p className="auth-message auth-message-error" role="alert">
+                            {error}
+                        </p>
+                    )}
 
-                    <input
-                        type="password"
-                        name="password2"
-                        placeholder="Confirm Password"
-                        value={formData.password2}
-                        onChange={handleChange}
-                        required
-                        className="w-full rounded-lg border p-3"
-                    />
+                    <form onSubmit={handleSubmit} className="auth-form">
+                        <div className="auth-form-row">
+                            <div className="auth-field">
+                                <label htmlFor="register-first-name">First name</label>
+                                <input
+                                    id="register-first-name"
+                                    type="text"
+                                    name="first_name"
+                                    placeholder="First name"
+                                    value={formData.first_name}
+                                    onChange={handleChange}
+                                    autoComplete="given-name"
+                                    required
+                                />
+                            </div>
+                            <div className="auth-field">
+                                <label htmlFor="register-last-name">Last name</label>
+                                <input
+                                    id="register-last-name"
+                                    type="text"
+                                    name="last_name"
+                                    placeholder="Last name"
+                                    value={formData.last_name}
+                                    onChange={handleChange}
+                                    autoComplete="family-name"
+                                    required
+                                />
+                            </div>
+                        </div>
 
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        {loading ? 'Creating Account...' : 'Create Account'}
-                    </button>
+                        <div className="auth-field">
+                            <label htmlFor="register-username">Username</label>
+                            <input
+                                id="register-username"
+                                type="text"
+                                name="username"
+                                placeholder="Choose a username"
+                                value={formData.username}
+                                onChange={handleChange}
+                                autoComplete="username"
+                                required
+                            />
+                        </div>
 
-                </form>
+                        <div className="auth-field">
+                            <label htmlFor="register-email">Email address</label>
+                            <input
+                                id="register-email"
+                                type="email"
+                                name="email"
+                                placeholder="you@example.com"
+                                value={formData.email}
+                                onChange={handleChange}
+                                autoComplete="email"
+                                required
+                            />
+                        </div>
 
-                <p className="mt-6 text-center text-sm text-slate-600">
-                    Already have an account?{' '}
-                    <a href="/login" className="font-semibold text-blue-600 hover:underline">
-                        Login
-                    </a>
-                </p>
+                        <div className="auth-form-row">
+                            <div className="auth-field">
+                                <label htmlFor="register-password">Password</label>
+                                <input
+                                    id="register-password"
+                                    type="password"
+                                    name="password"
+                                    placeholder="Create a password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    autoComplete="new-password"
+                                    required
+                                />
+                            </div>
+                            <div className="auth-field">
+                                <label htmlFor="register-password-confirm">Confirm password</label>
+                                <input
+                                    id="register-password-confirm"
+                                    type="password"
+                                    name="password2"
+                                    placeholder="Repeat password"
+                                    value={formData.password2}
+                                    onChange={handleChange}
+                                    autoComplete="new-password"
+                                    required
+                                />
+                            </div>
+                        </div>
 
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="auth-submit"
+                        >
+                            {loading ? 'Creating account...' : 'Create account'}
+                        </button>
+                    </form>
+
+                    <p className="auth-switch">
+                        Already have an account?{' '}
+                        <Link to="/login" className="auth-text-link">Log in</Link>
+                    </p>
+                </section>
             </div>
-
-        </div>
+        </main>
     );
 }

@@ -1,42 +1,55 @@
-import { NavLink } from "react-router-dom";
-import ThemeToggle from "./ThemeToggle";
+import { NavLink, Link } from 'react-router-dom';
+import {
+  ClipboardList,
+  LayoutDashboard,
+  Package,
+  PackagePlus,
+  Store,
+} from 'lucide-react';
+import ThemeToggle from './ThemeToggle.jsx';
 
-const linkClass = ({ isActive }) =>
-  `flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition duration-200 ${isActive
-    ? "bg-blue-600 text-white shadow-md shadow-blue-900/20"
-    : "text-slate-300 hover:bg-white/10 hover:text-white"
-  }`;
+const navigationItems = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/products', label: 'Products', icon: Package, end: true },
+  { to: '/products/new', label: 'Add product', icon: PackagePlus, end: true },
+  { to: '/orders', label: 'Orders', icon: ClipboardList, end: true },
+];
 
 function SideBar() {
   return (
-    <aside className="sidebar flex flex-col justify-between h-screen">
-      {/* Top Section */}
-      <div>
-        <div className="sidebar-brand mb-6">
-          <div className="text-xl font-bold tracking-wide">DukaMart</div>
-        </div>
+    <aside className="sidebar">
+      <div className="sidebar-header">
+        <Link to="/" className="sidebar-brand">
+          <span className="sidebar-brand-mark" aria-hidden="true">D</span>
+          <span className="sidebar-brand-copy">
+            <span className="sidebar-title">Duka<span>Mart</span></span>
+            <span className="sidebar-sub">Admin workspace</span>
+          </span>
+        </Link>
 
-        <nav className="sidebar-links flex flex-col gap-2">
-          <NavLink to="/" end className={linkClass}>
-            Dashboard
-          </NavLink>
-
-          <NavLink to="/products" end className={linkClass}>
-            Products
-          </NavLink>
-
-          <NavLink to="/products/new" end className={linkClass}>
-            Add Product
-          </NavLink>
-
-          <NavLink to="/orders" end className={linkClass}>
-            Orders
-          </NavLink>
+        <div className="sidebar-section-label">Workspace</div>
+        <nav className="sidebar-links" aria-label="Admin navigation">
+          {navigationItems.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                `sidebar-link${isActive ? ' active' : ''}`
+              }
+            >
+              <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
         </nav>
       </div>
 
-      {/* Bottom Section */}
-      <div className="pt-4 border-t border-white/10">
+      <div className="sidebar-footer">
+        <Link to="/store" className="sidebar-store-link">
+          <Store size={19} strokeWidth={1.9} aria-hidden="true" />
+          <span>View storefront</span>
+        </Link>
         <ThemeToggle />
       </div>
     </aside>

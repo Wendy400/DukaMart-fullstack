@@ -2,19 +2,32 @@
 import { useNavigate } from 'react-router-dom';
 import { useCartContext } from '../../context/CartContext.jsx';
 
-export default function StoreNavbar() {
+export default function StoreNavbar({ searchTerm, onSearchChange }) {
   const navigate = useNavigate();
 
   const { cartCount } = useCartContext();
 
+  function handleSearchSubmit(event) {
+    event.preventDefault();
+    navigate('/store/shop');
+  }
+
   return (
     <header className="flex min-h-20 items-center justify-between gap-5 px-5 md:px-8">
 
-      <input
-        type="text"
-        placeholder="Search for products..."
-        className="w-2/3 max-w-xl rounded-xl bg-slate-100 px-5 py-4 text-sm outline-none focus:ring-2 focus:ring-blue-500"
-      />
+      <form className="store-search-form" role="search" onSubmit={handleSearchSubmit}>
+        <input
+          type="search"
+          value={searchTerm}
+          onChange={(event) => onSearchChange(event.target.value)}
+          placeholder="Search products..."
+          aria-label="Search products"
+          className="store-search"
+        />
+        <button type="submit" className="store-search-submit">
+          Search
+        </button>
+      </form>
 
       <div className="flex items-center gap-5">
 

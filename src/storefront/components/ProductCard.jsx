@@ -22,15 +22,15 @@ export default function ProductCard({ product }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+    <div className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
 
       {/* Product image */}
-      <div className="flex h-48 items-center justify-center bg-slate-50">
+      <div className="flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200">
         {product.image ? (
           <img
             src={product.image}
             alt={product.name}
-            className="h-full w-full object-contain p-4"
+            className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <span className="text-5xl">📦</span>

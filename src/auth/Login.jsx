@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
+import './Auth.css';
 
 export default function Login() {
 
@@ -70,89 +71,77 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4">
-
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-
-        <h1 className="mb-2 text-center text-3xl font-bold text-blue-700">
-          Welcome Back
-        </h1>
-
-        <p className="mb-8 text-center text-slate-500">
-          Login to your DukaMart account.
-        </p>
-
-        {error && (
-          <p className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
-            {error}
-          </p>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Username
-            </label>
-
-            <input
-              type="text"
-              name="username"
-              value={formData.username}
-              onChange={handleChange}
-              placeholder="Enter your username"
-              required
-              className="w-full rounded-lg border p-3 outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Password
-            </label>
-
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Enter your password"
-              required
-              className="w-full rounded-lg border p-3 outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
-          >
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
-
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Don't have an account?{' '}
-          <Link
-            to="/register"
-            className="font-semibold text-blue-600 hover:underline"
-          >
-            Create Account
+    <main className="auth-page">
+      <div className="auth-layout">
+        <aside className="auth-aside">
+          <Link className="auth-brand" to="/store" aria-label="DukaMart home">
+            <span className="auth-brand-mark" aria-hidden="true">D</span>
+            <span>DukaMart</span>
           </Link>
-        </p>
+          <div className="auth-aside-copy">
+            <p className="auth-aside-eyebrow">Good to see you again</p>
+            <h2>Your everyday shop, all in one place.</h2>
+            <p>Sign in to pick up where you left off and enjoy a simpler way to shop.</p>
+          </div>
+          <p className="auth-aside-footer">Everything you need, closer to home.</p>
+        </aside>
 
-        <p className="mt-4 text-center text-sm">
-          <Link
-            to="/store"
-            className="text-slate-500 hover:text-blue-600"
-          >
+        <section className="auth-panel" aria-labelledby="login-heading">
+          <header className="auth-heading">
+            <h1 id="login-heading">Welcome back</h1>
+            <p>Log in to your DukaMart account to continue.</p>
+          </header>
+
+          {error && (
+            <p className="auth-message auth-message-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <form onSubmit={handleSubmit} className="auth-form">
+            <div className="auth-field">
+              <label htmlFor="login-username">Username</label>
+              <input
+                id="login-username"
+                type="text"
+                name="username"
+                value={formData.username}
+                onChange={handleChange}
+                placeholder="Enter your username"
+                autoComplete="username"
+                required
+              />
+            </div>
+
+            <div className="auth-field">
+              <label htmlFor="login-password">Password</label>
+              <input
+                id="login-password"
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+              />
+            </div>
+
+            <button type="submit" disabled={loading} className="auth-submit">
+              {loading ? 'Logging in...' : 'Log in'}
+            </button>
+          </form>
+
+          <p className="auth-switch">
+            New to DukaMart?{' '}
+            <Link to="/register" className="auth-text-link">Create an account</Link>
+          </p>
+
+          <Link to="/store" className="auth-guest-link">
             Continue browsing as a guest
           </Link>
-        </p>
-
+        </section>
       </div>
-
-    </div>
+    </main>
   );
 }
