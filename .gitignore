@@ -34,3 +34,6 @@ backend/.venv/
 # Python cache files
 __pycache__/
 *.pyc
+
+# Django collected static files
+backend/staticfiles/
