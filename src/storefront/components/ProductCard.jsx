@@ -25,15 +25,25 @@ export default function ProductCard({ product }) {
     <div className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
 
       {/* Product image */}
-      <div className="flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200">
+      <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200">
         {product.image ? (
           <img
             src={product.image}
             alt={product.name}
-            className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+            className={`h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105 ${
+              isOutOfStock ? 'opacity-60 grayscale' : ''
+            }`}
           />
         ) : (
-          <span className="text-5xl">📦</span>
+          <span className={`text-5xl ${isOutOfStock ? 'opacity-60 grayscale' : ''}`}>📦</span>
+        )}
+        {isOutOfStock && (
+          <span
+            role="status"
+            className="absolute left-3 top-3 rounded-full bg-red-700 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white shadow"
+          >
+            Out of Stock
+          </span>
         )}
       </div>
 

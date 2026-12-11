@@ -1,11 +1,15 @@
 
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCartContext } from '../../context/CartContext.jsx';
+import { useAuth } from '../../auth/AuthContext.jsx';
 
 export default function StoreNavbar({ searchTerm, onSearchChange }) {
   const navigate = useNavigate();
-
+  const { user, logout } = useAuth();
   const { cartCount } = useCartContext();
+  const customerName = [user?.first_name, user?.last_name]
+    .filter(Boolean)
+    .join(' ') || user?.username;
 
   function handleSearchSubmit(event) {
     event.preventDefault();
@@ -33,6 +37,7 @@ export default function StoreNavbar({ searchTerm, onSearchChange }) {
 
         {/* Shopping cart */}
         <button
+          type="button"
           onClick={() => navigate('/store/cart')}
           className="relative text-2xl"
           aria-label={`Shopping cart with ${cartCount} items`}
@@ -46,16 +51,32 @@ export default function StoreNavbar({ searchTerm, onSearchChange }) {
           )}
         </button>
 
-        {/* Customer profile */}
-        <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-blue-700 font-bold text-white">
-            W
-          </span>
-
-          <span className="hidden text-sm font-medium text-slate-700 sm:block">
-            Welcome, Customer
-          </span>
-        </div>
+        {user ? (
+          <div className="flex items-center gap-3">
+            <Link to="/store/account" className="flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-blue-700 font-bold text-white">
+                {(customerName || 'D').slice(0, 1).toUpperCase()}
+              </span>
+              <span className="hidden text-sm font-medium text-slate-700 sm:block">
+                Welcome, {customerName || 'Customer'}
+              </span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate('/store', { replace: true });
+              }}
+              className="hidden text-sm font-semibold text-slate-600 hover:text-blue-700 sm:block"
+            >
+              Log out
+            </button>
+          </div>
+        ) : (
+          <Link to="/login" className="text-sm font-semibold text-blue-700 hover:underline">
+            Log in
+          </Link>
+        )}
 
       </div>
 

@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { useProductContext } from '../../context/ProductContext.jsx';
 import CategoryFilter from '../../components/CategoryFilter.jsx';
 import ProductCard from '../components/ProductCard.jsx';
@@ -8,8 +8,21 @@ import ProductCard from '../components/ProductCard.jsx';
 export default function Shop() {
   const { products, loading, error } = useProductContext();
   const { searchTerm, setSearchTerm } = useOutletContext();
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedCategory = searchParams.get('category') || 'All';
   const [stockFilter, setStockFilter] = useState('all');
+
+  function handleCategoryChange(category) {
+    setSearchParams((currentParams) => {
+      const nextParams = new URLSearchParams(currentParams);
+      if (category === 'All') {
+        nextParams.delete('category');
+      } else {
+        nextParams.set('category', category);
+      }
+      return nextParams;
+    });
+  }
 
   const categories = [...new Set(
     products
@@ -73,7 +86,7 @@ export default function Shop() {
         <CategoryFilter
           categories={categories}
           selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
+          onCategoryChange={handleCategoryChange}
         />
 
         <label className="store-stock-filter">
@@ -112,7 +125,7 @@ export default function Shop() {
             className="mt-4 font-semibold text-blue-700 hover:text-blue-800"
             onClick={() => {
               setSearchTerm('');
-              setSelectedCategory('All');
+              handleCategoryChange('All');
               setStockFilter('all');
             }}
           >

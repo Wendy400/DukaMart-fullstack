@@ -1,32 +1,41 @@
+import { requestJson } from './api.js';
 
-const ORDER_API_URL = "http://127.0.0.1:8000/api/orders/";
-
-// Function to submit a customer order to Django
-export async function createOrder(orderData) {
-  const response = await fetch(ORDER_API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
+export function createOrder(orderData) {
+  return requestJson(
+    '/api/orders/',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(orderData),
     },
-    body: JSON.stringify(orderData),
-  });
+    'Failed to place order.'
+  );
+}
 
-  // Read Django's response
-  const data = await response.json();
+export function fetchMyOrders() {
+  return requestJson('/api/orders/mine/', undefined, 'Failed to load orders.');
+}
 
-  // Handle errors returned by Django
-  if (!response.ok) {
-    const errorMessage = Object.entries(data)
-      .map(([field, messages]) => {
-        return `${field}: ${
-          Array.isArray(messages) ? messages.join(", ") : messages
-        }`;
-      })
-      .join("; ");
+export function fetchOrder(orderId) {
+  return requestJson(
+    `/api/orders/${orderId}/`,
+    undefined,
+    'Failed to load this order.'
+  );
+}
 
-    throw new Error(errorMessage || "Failed to place order.");
-  }
+export function initiateMpesaPayment(orderId) {
+  return requestJson(
+    `/api/orders/${orderId}/mpesa/stk-push/`,
+    { method: 'POST' },
+    'Could not start M-Pesa payment.'
+  );
+}
 
-  // Return the successfully created order
-  return data;
+export function verifyMpesaPayment(orderId) {
+  return requestJson(
+    `/api/orders/${orderId}/mpesa/verify/`,
+    { method: 'POST' },
+    'Could not verify the payment.'
+  );
 }

@@ -3,14 +3,16 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createOrder } from "../../services/orderApi";
 import { useCartContext } from "../../context/CartContext";
+import { useAuth } from "../../auth/AuthContext.jsx";
 
 export default function Checkout() {
     const { cartItems, cartTotal, clearCart } = useCartContext();
+    const { user } = useAuth();
     const navigate = useNavigate();
 
     // Store the customer's information
     const [formData, setFormData] = useState({
-        customer_name: "",
+        customer_name: [user?.first_name, user?.last_name].filter(Boolean).join(" "),
         phone_number: "",
         delivery_address: "",
     });
@@ -52,8 +54,8 @@ export default function Checkout() {
             // Only clear the cart after successful order creation
             clearCart();
 
-            // Navigate to the confirmation page
-            navigate("/store/order-success", {
+            // Navigate to the order page, where the customer can start payment.
+            navigate(`/store/order-success/${newOrder.id}`, {
                 state: { order: newOrder },
             });
 
@@ -71,7 +73,7 @@ export default function Checkout() {
             </h1>
 
             <p className="text-slate-500 mb-8">
-                Enter your delivery details to complete your order.
+                Enter your delivery details. You can confirm payment securely with M-Pesa next.
             </p>
 
             {cartItems.length === 0 ? (
@@ -155,7 +157,7 @@ export default function Checkout() {
                             disabled={loading || cartItems.length === 0}
                             className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50"
                         >
-                            {loading ? "Placing Order..." : "Place Order"}
+                            {loading ? "Placing order..." : "Place order & continue"}
                         </button>
 
                     </form>

@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { apiFetch } from "../services/api.js";
 
 const ProductContext = createContext(null);
-//const API_URL = "https://json-server-vercel-wa8c.vercel.app/products";
-const API_URL = "http://127.0.0.1:8000/api/products/";
+const API_PATH = "/api/products/";
 
 export function ProductProvider({ children }) {
   const [products, setProducts] = useState([])
@@ -16,8 +16,7 @@ export function ProductProvider({ children }) {
     async function fetchProducts() {
       try {
   
-        // const response = await fetch("http://localhost:3001/products");
-        const response = await fetch(API_URL);
+        const response = await apiFetch(API_PATH);
 
         if (!response.ok) {
           throw new Error("Failed to fetch products");
@@ -40,7 +39,7 @@ export function ProductProvider({ children }) {
 //function to add products. POST Request /Create operation
 async function addProduct(product) {
   try {
-    const response = await fetch(API_URL, {
+    const response = await apiFetch(API_PATH, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -71,8 +70,8 @@ async function addProduct(product) {
 
 async function updateProduct(id, updatedData) {
   try {
-    const response = await fetch(
-      `${API_URL}${id}/`,
+    const response = await apiFetch(
+    `${API_PATH}${id}/`,
       {
         method: "PATCH",
         headers: {
@@ -108,7 +107,7 @@ async function updateProduct(id, updatedData) {
 //function to delete a product. DELETE Method/ delete operation
 async function deleteProduct(id){
     try{
-        const response = await fetch (`${API_URL}${id}/`,
+        const response = await apiFetch (`${API_PATH}${id}/`,
             {
                 method : "DELETE",
             }

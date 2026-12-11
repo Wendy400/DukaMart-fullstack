@@ -1,9 +1,11 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { requestJson } from '../services/api.js';
 import './Auth.css';
 
 export default function Register() {
+    const location = useLocation();
 
     // Store the information entered by the customer
     const [formData, setFormData] = useState({
@@ -43,28 +45,17 @@ export default function Register() {
         try {
             setLoading(true);
 
-            const response = await fetch(
-                'http://127.0.0.1:8000/api/accounts/register/',
+            await requestJson(
+                '/api/accounts/register/',
                 {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify(formData),
-                }
+                },
+                'Registration failed.'
             );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                const errorMessage = Object.entries(data)
-                    .map(([field, errors]) => {
-                        return `${field}: ${Array.isArray(errors) ? errors.join(', ') : errors}`;
-                    })
-                    .join(' | ');
-
-                throw new Error(errorMessage || 'Registration failed.');
-            }
 
             setMessage('Account created successfully! You can now log in.');
 
@@ -217,7 +208,9 @@ export default function Register() {
 
                     <p className="auth-switch">
                         Already have an account?{' '}
-                        <Link to="/login" className="auth-text-link">Log in</Link>
+                        <Link to="/login" state={location.state} className="auth-text-link">
+                            Log in
+                        </Link>
                     </p>
                 </section>
             </div>

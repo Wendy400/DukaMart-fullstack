@@ -3,8 +3,6 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Home from '../pages/Home.jsx';
 
-// Home calls useProductContext() but the import is commented out in the source.
-// We mock the module so the hook resolves, and control the data it returns.
 const mockContext = vi.hoisted(() => ({
   products: [],
   brands: [],
@@ -13,10 +11,6 @@ const mockContext = vi.hoisted(() => ({
 vi.mock('../context/ProductContext.jsx', () => ({
   useProductContext: () => mockContext,
 }));
-
-// The source references useProductContext without importing it, so expose it
-// globally for the component to find at runtime.
-globalThis.useProductContext = () => mockContext;
 
 function renderHome() {
   return render(
@@ -35,7 +29,7 @@ describe('Home page', () => {
   it('renders the hero heading with the brand name', () => {
     renderHome();
     expect(
-      screen.getByRole('heading', { level: 1, name: /welcome to duka mart/i })
+      screen.getByRole('heading', { level: 1, name: /welcome to dukamart/i })
     ).toBeInTheDocument();
   });
 
@@ -59,21 +53,21 @@ describe('Home page', () => {
   it('shows the products count from context', () => {
     mockContext.products = [{ id: 1 }, { id: 2 }, { id: 3 }];
     renderHome();
-    const stat = screen.getByText('Products').closest('.admin-hero-stat');
+    const stat = screen.getByText('Total Products').parentElement;
     expect(stat).toHaveTextContent('3');
   });
 
   it('shows the total stock from context', () => {
     mockContext.products = [{ id: 1, stock: 5 }, { id: 2, stock: 7 }];
     renderHome();
-    const stat = screen.getByText('Total Stock').closest('.admin-hero-stat');
+    const stat = screen.getByText('Total Stock').parentElement;
     expect(stat).toHaveTextContent('12');
   });
 
   it('shows zero counts when context is empty', () => {
     renderHome();
-    const productsStat = screen.getByText('Products').closest('.admin-hero-stat');
-    const stockStat = screen.getByText('Total Stock').closest('.admin-hero-stat');
+    const productsStat = screen.getByText('Total Products').parentElement;
+    const stockStat = screen.getByText('Total Stock').parentElement;
     expect(productsStat).toHaveTextContent('0');
     expect(stockStat).toHaveTextContent('0');
   });
@@ -86,7 +80,7 @@ describe('Home page', () => {
   });
 
   it('renders one feature card per FEATURES entry', () => {
-    const { container } = renderHome();
-    expect(container.querySelectorAll('.admin-feature')).toHaveLength(4);
+    renderHome();
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
   });
 });

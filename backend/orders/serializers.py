@@ -5,6 +5,7 @@ from django.db import transaction
 from rest_framework import serializers
 
 from products.models import Product
+from services.mpesa import normalize_phone
 from .models import Order, OrderItem
 
 
@@ -48,6 +49,13 @@ class OrderCreateSerializer(serializers.ModelSerializer):
             'delivery_address',
             'items',
         ]
+
+    def validate_phone_number(self, value):
+        if normalize_phone(value) is None:
+            raise serializers.ValidationError(
+                "Enter a valid Kenyan mobile number."
+            )
+        return value
 
     def validate_items(self, items):
         if not items:
@@ -115,10 +123,7 @@ class OrderCreateSerializer(serializers.ModelSerializer):
             total_amount += product.price * quantity
 
         # Create the order using the total calculated by Django.
-        order = Order.objects.create(
-            **validated_data,
-            total_amount=total_amount
-        )
+        order = Order.objects.create(**validated_data, total_amount=total_amount)
 
         # Create order items and reduce product stock.
         for product, quantity in products:

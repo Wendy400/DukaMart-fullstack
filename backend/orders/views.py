@@ -1,18 +1,21 @@
 import json
 import logging
-import re
 
 from django.db import transaction
+from django.db.models import F
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from requests.exceptions import HTTPError, RequestException
 from rest_framework import generics, serializers, status
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from services.mpesa import initiate_stk_push, query_stk_status
+from products.models import Product
+from services.mpesa import initiate_stk_push, normalize_phone, query_stk_status
+from accounts.permissions import IsOrderOwnerOrAdmin
 
 from .models import Order
 from .serializers import OrderCreateSerializer, OrderItemSerializer
@@ -31,6 +34,10 @@ class OrderDetailSerializer(serializers.ModelSerializer):
     """Full order details, including items and payment information."""
 
     items = OrderItemSerializer(many=True, read_only=True)
+    has_pending_payment = serializers.SerializerMethodField()
+
+    def get_has_pending_payment(self, obj):
+        return bool(obj.checkout_request_id and obj.payment_status == "Pending")
 
     class Meta:
         model = Order
@@ -45,6 +52,7 @@ class OrderDetailSerializer(serializers.ModelSerializer):
             "items",
             "payment_status",
             "mpesa_receipt_number",
+            "has_pending_payment",
         ]
 
 
@@ -54,6 +62,24 @@ class OrderStatusSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = ["status"]
+
+    def validate_status(self, value):
+        order = self.instance
+        if order.status == "Cancelled" and value != "Cancelled":
+            raise serializers.ValidationError("Cancelled orders cannot be reopened.")
+        if value == "Cancelled" and order.payment_status == "Paid":
+            raise serializers.ValidationError(
+                "Paid orders cannot be cancelled before a refund is processed."
+            )
+        if (
+            value == "Cancelled"
+            and order.payment_status == "Pending"
+            and order.checkout_request_id
+        ):
+            raise serializers.ValidationError(
+                "Verify the active M-Pesa payment before cancelling this order."
+            )
+        return value
 
 
 # ---------------------------------------------------------------------------
@@ -65,11 +91,12 @@ class OrderCreateView(generics.CreateAPIView):
 
     queryset = Order.objects.all()
     serializer_class = OrderCreateSerializer
+    permission_classes = [IsAuthenticated]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        order = serializer.save()
+        order = serializer.save(customer=request.user)
 
         return Response(
             OrderDetailSerializer(order).data,
@@ -79,36 +106,88 @@ class OrderCreateView(generics.CreateAPIView):
 
 class OrderListView(generics.ListAPIView):
     """List all orders, newest first."""
-    # TODO: restrict to admin users once authentication is added
 
     queryset = Order.objects.prefetch_related("items__product").order_by("-created_at")
     serializer_class = OrderDetailSerializer
+    permission_classes = [IsAdminUser]
+
+
+class CustomerOrderListView(generics.ListAPIView):
+    """List orders belonging to the authenticated user."""
+
+    serializer_class = OrderDetailSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            Order.objects.filter(customer=self.request.user)
+            .prefetch_related("items__product")
+            .order_by("-created_at")
+        )
+
+
+def get_accessible_order(request, order_id):
+    orders = Order.objects.all()
+    if not request.user.is_staff and not request.user.is_superuser:
+        orders = orders.filter(customer=request.user)
+    return get_object_or_404(orders, pk=order_id)
+
+
+class OrderDetailView(generics.RetrieveAPIView):
+    """Retrieve an order only for its owner or an administrator."""
+
+    serializer_class = OrderDetailSerializer
+    permission_classes = [IsOrderOwnerOrAdmin]
+
+    def get_queryset(self):
+        orders = Order.objects.prefetch_related("items__product")
+        if not self.request.user.is_staff and not self.request.user.is_superuser:
+            orders = orders.filter(customer=self.request.user)
+        return orders
 
 
 class OrderStatusUpdateView(generics.UpdateAPIView):
     """Update an order's fulfilment status."""
-    # TODO: restrict to admin users once authentication is added
 
     queryset = Order.objects.all()
     serializer_class = OrderStatusSerializer
+    permission_classes = [IsAdminUser]
+
+    def perform_update(self, serializer):
+        with transaction.atomic():
+            order = Order.objects.select_for_update().get(pk=serializer.instance.pk)
+            new_status = serializer.validated_data.get("status", order.status)
+
+            if order.status == "Cancelled" and new_status != "Cancelled":
+                raise serializers.ValidationError(
+                    {"status": "Cancelled orders cannot be reopened."}
+                )
+            if new_status == "Cancelled" and order.payment_status == "Paid":
+                raise serializers.ValidationError(
+                    {"status": "Paid orders cannot be cancelled before a refund is processed."}
+                )
+            if (
+                new_status == "Cancelled"
+                and order.payment_status == "Pending"
+                and order.checkout_request_id
+            ):
+                raise serializers.ValidationError(
+                    {"status": "Verify the active M-Pesa payment before cancelling this order."}
+                )
+
+            if new_status == "Cancelled" and order.status != "Cancelled":
+                for item in order.items.all():
+                    Product.objects.filter(pk=item.product_id).update(
+                        stock=F("stock") + item.quantity
+                    )
+
+            serializer.instance = order
+            serializer.save()
 
 
 # ---------------------------------------------------------------------------
 # M-Pesa helpers
 # ---------------------------------------------------------------------------
-
-def normalize_phone(raw_number):
-    """Convert a Kenyan phone number to 2547XXXXXXXX / 2541XXXXXXXX format.
-
-    Returns None if the number is not valid.
-    """
-    phone = re.sub(r"[\s+\-]", "", raw_number or "")
-
-    if phone.startswith("0"):
-        phone = "254" + phone[1:]
-
-    return phone if re.fullmatch(r"254[17]\d{8}", phone) else None
-
 
 def finalize_payment(order):
     """Ask Safaricom for the real outcome of a payment and update the order.
@@ -165,7 +244,7 @@ def finalize_payment(order):
 @require_POST
 def mpesa_callback(request):
     """Receive the payment result that Safaricom posts after an STK Push."""
-    logger.info("M-Pesa callback received: %s", request.body)
+    logger.info("M-Pesa callback received")
 
     try:
         stk_callback = json.loads(request.body)["Body"]["stkCallback"]
@@ -197,7 +276,7 @@ def mpesa_callback(request):
     # so the receipt must be saved even if verification cannot happen yet.
     Order.objects.filter(pk=order.pk).update(
         callback_result_code=callback_result_code,
-        callback_receipt=items.get("MpesaReceiptNumber"),
+        callback_receipt=items.get("MpesaReceiptNumber") or "",
     )
     order.refresh_from_db()
 
@@ -207,20 +286,30 @@ def mpesa_callback(request):
         finalize_payment(order)
     except RequestException:
         logger.exception("Could not verify M-Pesa payment for order %s", order.id)
+    except RuntimeError:
+        logger.exception("M-Pesa configuration is incomplete for order %s", order.id)
 
     return JsonResponse(MPESA_ACK)
 
 
 class MpesaSTKPushView(APIView):
     """Send an STK Push prompt to the customer's phone for an existing order."""
+    permission_classes = [IsOrderOwnerOrAdmin]
 
     def post(self, request, order_id):
-        order = get_object_or_404(Order, id=order_id)
+        order = get_accessible_order(request, order_id)
+        self.check_object_permissions(request, order)
 
         if order.payment_status == "Paid":
             return Response(
                 {"error": "This order has already been paid."},
                 status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if order.checkout_request_id and order.payment_status == "Pending":
+            return Response(
+                {"error": "A payment request is already in progress. Check its status before retrying."},
+                status=status.HTTP_409_CONFLICT,
             )
 
         phone = normalize_phone(order.phone_number)
@@ -253,6 +342,12 @@ class MpesaSTKPushView(APIView):
                 {"error": "Unable to connect to the M-Pesa service."},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
+        except RuntimeError:
+            logger.exception("M-Pesa is not configured for order %s", order.id)
+            return Response(
+                {"error": "M-Pesa payments are not configured. Please contact store support."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         checkout_request_id = mpesa_response.get("CheckoutRequestID")
         if not checkout_request_id:
@@ -265,7 +360,7 @@ class MpesaSTKPushView(APIView):
         order.checkout_request_id = checkout_request_id
         order.payment_status = "Pending"
         order.callback_result_code = None
-        order.callback_receipt = None
+        order.callback_receipt = ""
         order.save(update_fields=[
             "checkout_request_id",
             "payment_status",
@@ -284,9 +379,11 @@ class MpesaSTKPushView(APIView):
 
 class MpesaPaymentVerificationView(APIView):
     """Check a payment with Safaricom. The frontend can poll this endpoint."""
+    permission_classes = [IsOrderOwnerOrAdmin]
 
     def post(self, request, order_id):
-        order = get_object_or_404(Order, id=order_id)
+        order = get_accessible_order(request, order_id)
+        self.check_object_permissions(request, order)
 
         if not order.checkout_request_id:
             return Response(
@@ -305,6 +402,15 @@ class MpesaPaymentVerificationView(APIView):
                         "payment_status": order.payment_status,
                     },
                     status=status.HTTP_502_BAD_GATEWAY,
+                )
+            except RuntimeError:
+                logger.exception("M-Pesa is not configured for order %s", order.id)
+                return Response(
+                    {
+                        "error": "M-Pesa payments are not configured. Please contact store support.",
+                        "payment_status": order.payment_status,
+                    },
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
                 )
             order.refresh_from_db()
 

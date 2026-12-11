@@ -1,5 +1,6 @@
 import base64
 import os
+import re
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -8,6 +9,14 @@ import requests
 from requests.auth import HTTPBasicAuth
 
 _token_cache = {"value": None, "expires_at": 0}
+
+
+def normalize_phone(raw_number):
+    """Return a valid Kenyan mobile number in international format."""
+    phone = re.sub(r"[\s+\-]", "", raw_number or "")
+    if phone.startswith("0"):
+        phone = "254" + phone[1:]
+    return phone if re.fullmatch(r"254[17]\d{8}", phone) else None
 
 
 def _env(name):
@@ -86,8 +95,6 @@ def initiate_stk_push(phone_number, amount, order_id):
     })
 
     body = _json_or_empty(response)
-    if not response.ok:
-        print("STK PUSH ERROR:", response.status_code, body)   # remove before deploying
     response.raise_for_status()
     return body
 
@@ -113,7 +120,6 @@ def query_stk_status(checkout_request_id):
                 "ResultCode": "4999",
                 "ResultDesc": body.get("errorMessage"),
             }
-        print("STK QUERY ERROR:", response.status_code, body)  # remove before deploying
         response.raise_for_status()
 
     return body

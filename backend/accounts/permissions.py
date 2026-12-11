@@ -19,24 +19,6 @@ class IsCustomer(BasePermission):
         )
 
 
-
-
-class IsCustomer(BasePermission):
-    """
-    Allows authenticated customers only.
-    """
-
-    def has_permission(self, request, view):
-        user = request.user
-
-        return (
-            user
-            and user.is_authenticated
-            and not user.is_staff
-            and not user.is_superuser
-        )
-
-
 class IsAdminOrReadOnly(BasePermission):
     """
     Anyone can view products.
@@ -51,4 +33,23 @@ class IsAdminOrReadOnly(BasePermission):
             request.user
             and request.user.is_authenticated
             and request.user.is_staff
+        )
+
+
+class IsOrderOwnerOrAdmin(BasePermission):
+    """Allow administrators or the customer who owns this order."""
+
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated)
+
+    def has_object_permission(self, request, view, obj):
+        user = request.user
+        return bool(
+            user
+            and user.is_authenticated
+            and (
+                user.is_staff
+                or user.is_superuser
+                or obj.customer_id == user.id
+            )
         )

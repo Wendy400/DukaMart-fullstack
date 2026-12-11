@@ -1,8 +1,9 @@
 
 import { useEffect, useState } from "react";
+import { requestJson } from "../services/api.js";
 
-const ORDERS_API_URL = "http://127.0.0.1:8000/api/orders/list/";
-const ORDER_STATUS_URL = "http://127.0.0.1:8000/api/orders/";
+const ORDERS_API_URL = "/api/orders/list/";
+const ORDER_STATUS_URL = "/api/orders/";
 
 const statusOptions = [
   "Pending",
@@ -22,13 +23,7 @@ export default function Orders() {
   useEffect(() => {
     async function fetchOrders() {
       try {
-        const response = await fetch(ORDERS_API_URL);
-
-        if (!response.ok) {
-          throw new Error("Failed to load orders.");
-        }
-
-        const data = await response.json();
+        const data = await requestJson(ORDERS_API_URL, undefined, "Failed to load orders.");
 
         // Support both a normal list and a paginated response
         setOrders(Array.isArray(data) ? data : data.results || []);
@@ -48,7 +43,7 @@ export default function Orders() {
     setError("");
 
     try {
-      const response = await fetch(
+      await requestJson(
         `${ORDER_STATUS_URL}${orderId}/status/`,
         {
           method: "PATCH",
@@ -56,12 +51,9 @@ export default function Orders() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ status: newStatus }),
-        }
+        },
+        "Failed to update order status."
       );
-
-      if (!response.ok) {
-        throw new Error("Failed to update order status.");
-      }
 
       // Update the displayed order after Django confirms success
       setOrders((currentOrders) =>

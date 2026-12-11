@@ -1,12 +1,14 @@
 
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
+import { requestJson } from '../services/api.js';
 import './Auth.css';
 
 export default function Login() {
 
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const [formData, setFormData] = useState({
@@ -34,34 +36,31 @@ export default function Login() {
     try {
       setLoading(true);
 
-      const response = await fetch(
-        'http://127.0.0.1:8000/api/accounts/login/',
+      const data = await requestJson(
+        '/api/accounts/login/',
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify(formData),
-        }
+        },
+        'Invalid username or password.'
       );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.detail || 'Invalid username or password.'
-        );
-      }
 
       // Save authentication information through AuthContext
       login(data.user, data.access, data.refresh);
 
       // Redirect according to the user's role
-      if (data.user.role === 'admin') {
-        navigate('/');
-      } else {
-        navigate('/store');
-      }
+      const destination = location.state?.from;
+      const isStoreDestination =
+        destination === '/store' || destination?.startsWith('/store/');
+      const allowedDestination = isStoreDestination
+        ? destination
+        : data.user.role === 'admin'
+          ? destination || '/'
+          : '/store';
+      navigate(allowedDestination, { replace: true });
 
     } catch (error) {
       setError(error.message);
@@ -134,7 +133,9 @@ export default function Login() {
 
           <p className="auth-switch">
             New to DukaMart?{' '}
-            <Link to="/register" className="auth-text-link">Create an account</Link>
+            <Link to="/register" state={location.state} className="auth-text-link">
+              Create an account
+            </Link>
           </p>
 
           <Link to="/store" className="auth-guest-link">

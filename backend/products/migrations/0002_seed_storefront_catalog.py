@@ -1,0 +1,283 @@
+from django.db import migrations
+
+
+PRODUCTS = [
+    (
+        "GaN 65W Fast Charging Wall Adapter",
+        "DM-ELC-02",
+        "Electronics",
+        3850,
+        "Compact dual USB-C and USB-A fast charger for laptops, tablets, and smartphones.",
+        "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80",
+        25,
+    ),
+    (
+        "Handcrafted Nairobi Leather Chelsea Boots",
+        "DM-FTW-01",
+        "Footwear",
+        8400,
+        "Full-grain vegetable-tanned leather boots with elastic gussets and durable crepe soles.",
+        "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=800&q=80",
+        7,
+    ),
+    (
+        "Mechanical Wireless Backlit Keyboard",
+        "DM-ELC-03",
+        "Electronics",
+        6200,
+        "75% compact tactile mechanical keyboard with warm white backlighting and multi-device Bluetooth.",
+        "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80",
+        12,
+    ),
+    (
+        "Speckled Stoneware Pour-Over Dripper",
+        "DM-KIT-01",
+        "Home & Kitchen",
+        4160,
+        "Wheel-thrown matte ceramic coffee dripper with spiral ribs for even extraction.",
+        "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80",
+        15,
+    ),
+    (
+        "Portable Waterproof Bluetooth Speaker",
+        "DM-ELC-04",
+        "Electronics",
+        4500,
+        "360-degree stereo sound speaker with IPX7 water resistance and 12-hour playtime.",
+        "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80",
+        4,
+    ),
+    (
+        "Heavyweight Organic Cotton Crewneck Tee",
+        "DM-CLT-01",
+        "Clothing",
+        2200,
+        "Relaxed-fit 240gsm combed East African cotton t-shirt in warm earth tones.",
+        "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80",
+        30,
+    ),
+    (
+        "20,000mAh PD Power Bank",
+        "DM-ELC-05",
+        "Electronics",
+        4900,
+        "High-capacity slim aluminum power bank capable of charging laptops and phones simultaneously.",
+        "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80",
+        22,
+    ),
+    (
+        "Chester Bed",
+        "HM-002",
+        "Home & Kitchen",
+        30000,
+        "Upholstered tufted queen-size bed frame with solid hardwood slats and plush headboard.",
+        "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
+        38,
+    ),
+    (
+        "Running shoes",
+        "RN-OO3",
+        "Footwear",
+        3500,
+        "Lightweight breathable mesh road-running trainers with responsive EVA foam cushioning.",
+        "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=800&q=80",
+        2,
+    ),
+    (
+        "Ergonomic Vertical Wireless Mouse",
+        "DM-ELC-06",
+        "Electronics",
+        3100,
+        "Contoured vertical mouse designed to reduce wrist strain with adjustable 2400 DPI sensor.",
+        "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=80",
+        0,
+    ),
+    (
+        "AMOLED Fitness & Health Smartwatch",
+        "DM-ELC-07",
+        "Electronics",
+        7800,
+        "Always-on display smartwatch featuring heart-rate tracking, built-in GPS, and 14-day battery.",
+        "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
+        14,
+    ),
+    (
+        "7-in-1 USB-C Aluminum Hub",
+        "DM-ELC-08",
+        "Electronics",
+        3400,
+        "Sleek space-gray adapter with 4K HDMI, 100W PD pass-through, SD card reader, and USB 3.0 ports.",
+        "https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=800&q=80",
+        29,
+    ),
+    (
+        "Minimalist White Leather Court Sneakers",
+        "DM-FTW-02",
+        "Footwear",
+        5600,
+        "Clean low-top everyday leather sneakers with stitched rubber cupsoles and cushioned insoles.",
+        "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80",
+        11,
+    ),
+    (
+        "Woven Maasai-Inspired Leather Sandals",
+        "DM-FTW-03",
+        "Footwear",
+        2400,
+        "Hand-beaded full-grain leather strapped sandals crafted by local artisans with tire-tread soles.",
+        "https://images.unsplash.com/photo-1603487742131-4160ec999306?auto=format&fit=crop&w=800&q=80",
+        19,
+    ),
+    (
+        "Suede Desert Chukka Boots",
+        "DM-FTW-04",
+        "Footwear",
+        6900,
+        "Soft sand-toned calfskin suede ankle boots with two-eyelet lacing and flexible rubber outsoles.",
+        "https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=800&q=80",
+        3,
+    ),
+    (
+        "High-Top Canvas Street Trainers",
+        "DM-FTW-05",
+        "Footwear",
+        3200,
+        "Durable 12oz organic cotton canvas high-tops with reinforced toe caps and vulcanized soles.",
+        "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=800&q=80",
+        16,
+    ),
+    (
+        "French Press Borosilicate Coffee Maker",
+        "DM-KIT-02",
+        "Home & Kitchen",
+        3600,
+        "1-liter heat-resistant glass carafe with stainless steel plunger and fine mesh filter.",
+        "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80",
+        21,
+    ),
+    (
+        "Pre-Seasoned Cast Iron Skillet (12-Inch)",
+        "DM-KIT-03",
+        "Home & Kitchen",
+        4800,
+        "Heavy-duty cast iron frying pan ideal for searing, baking, and stovetop-to-oven cooking.",
+        "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=800&q=80",
+        9,
+    ),
+    (
+        "Acacia Wood End-Grain Cutting Board",
+        "DM-KIT-04",
+        "Home & Kitchen",
+        2950,
+        "Reversible sustainably harvested acacia butcher block with deep juice groove and side handles.",
+        "https://images.unsplash.com/photo-1594385208974-2e75f8d7bb48?auto=format&fit=crop&w=800&q=80",
+        0,
+    ),
+    (
+        "Minimalist Ceramic Dinnerware Set (12-Piece)",
+        "DM-KIT-05",
+        "Home & Kitchen",
+        9500,
+        "Scratch-resistant stoneware plates and bowls in matte oat glaze, service for four.",
+        "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80",
+        6,
+    ),
+    (
+        "Gooseneck Electric Pour-Over Kettle",
+        "DM-KIT-06",
+        "Home & Kitchen",
+        6800,
+        "0.8L brushed stainless steel kettle with precision spout and variable temperature control.",
+        "https://images.unsplash.com/photo-1577937927133-66ef06acdf18?auto=format&fit=crop&w=800&q=80",
+        13,
+    ),
+    (
+        "Handwoven Sisal & Cotton Throw Blanket",
+        "DM-KIT-07",
+        "Home & Kitchen",
+        3900,
+        "Soft breathable textured throw with hand-knotted fringe for sofas and beds.",
+        "https://images.unsplash.com/photo-1580301762395-21ce84d00bc6?auto=format&fit=crop&w=800&q=80",
+        17,
+    ),
+    (
+        "Selvedge Raw Denim Chore Jacket",
+        "DM-CLT-02",
+        "Clothing",
+        6500,
+        "14oz indigo cotton denim utility jacket with brass buttons and four deep patch pockets.",
+        "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=800&q=80",
+        8,
+    ),
+    (
+        "Breathable Pure Linen Button-Down Shirt",
+        "DM-CLT-03",
+        "Clothing",
+        3800,
+        "Lightweight pre-washed flax linen shirt tailored for warm coastal and city weather.",
+        "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80",
+        15,
+    ),
+    (
+        "French Terry Pullover Hoodie",
+        "DM-CLT-04",
+        "Clothing",
+        4200,
+        "380gsm brushed organic cotton fleece hoodie with double-lined hood and ribbed cuffs.",
+        "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80",
+        4,
+    ),
+    (
+        "Tailored Stretch Cotton Chino Trousers",
+        "DM-CLT-05",
+        "Clothing",
+        4100,
+        "Tapered-fit twill chinos with subtle 2% elastane stretch for all-day comfort.",
+        "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=800&q=80",
+        20,
+    ),
+    (
+        "Waxed Canvas Commuter Backpack",
+        "DM-ACC-01",
+        "Accessories",
+        5900,
+        "Water-resistant 16oz waxed canvas rucksack with padded 16-inch laptop sleeve and leather straps.",
+        "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80",
+        9,
+    ),
+    (
+        "Polarized Tortoiseshell Acetate Sunglasses",
+        "DM-ACC-03",
+        "Accessories",
+        3300,
+        "Handcrafted cellulose acetate frames with UV400 polarized lenses and five-barrel hinges.",
+        "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80",
+        0,
+    ),
+]
+
+
+def seed_products(apps, schema_editor):
+    Product = apps.get_model("products", "Product")
+    manager = Product.objects.using(schema_editor.connection.alias)
+    fields = ("name", "sku", "category", "price", "description", "image", "stock")
+
+    for product_data in PRODUCTS:
+        values = dict(zip(fields, product_data))
+        product, created = manager.get_or_create(
+            sku=values["sku"],
+            defaults=values,
+        )
+        if values["sku"] == "RN-OO3" and not created:
+            manager.filter(pk=product.pk).update(**values)
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ("products", "0001_initial"),
+    ]
+
+    operations = [
+        migrations.RunPython(seed_products, migrations.RunPython.noop),
+    ]

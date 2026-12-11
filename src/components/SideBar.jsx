@@ -2,11 +2,14 @@ import { NavLink, Link } from 'react-router-dom';
 import {
   ClipboardList,
   LayoutDashboard,
+  LogOut,
   Package,
   PackagePlus,
   Store,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import ThemeToggle from './ThemeToggle.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 const navigationItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -16,6 +19,9 @@ const navigationItems = [
 ];
 
 function SideBar() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
@@ -50,6 +56,17 @@ function SideBar() {
           <Store size={19} strokeWidth={1.9} aria-hidden="true" />
           <span>View storefront</span>
         </Link>
+        <button
+          type="button"
+          className="sidebar-theme-toggle"
+          onClick={() => {
+            logout();
+            navigate('/login', { replace: true });
+          }}
+        >
+          <LogOut size={19} strokeWidth={1.9} aria-hidden="true" />
+          <span>Log out</span>
+        </button>
         <ThemeToggle />
       </div>
     </aside>

@@ -13,9 +13,13 @@ import Shop from './storefront/pages/Shop.jsx';
 import Cart from './storefront/pages/Cart.jsx';
 import Checkout from "./storefront/pages/Checkout";
 import OrderSuccess from "./storefront/pages/OrderSuccess";
+import CustomerOrders from './storefront/pages/CustomerOrders.jsx';
+import CustomerAccount from './storefront/pages/CustomerAccount.jsx';
+import StoreContact from './storefront/pages/StoreContact.jsx';
 
 import Register from './auth/Register.jsx';
 import Login from './auth/Login.jsx';
+import RequireRole from './auth/RequireRole.jsx';
 import { ThemeContext } from './context/ThemeContext.jsx';
 import './App.css';
 
@@ -47,12 +51,14 @@ export default function App() {
       <Route path="/login" element={<Login />} />
 
       {/* Admin routes */}
-      <Route element={<AdminLayout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/products/new" element={<AddProducts />} />
-        <Route path="/products/:id/edit" element={<EditProducts />} />
-        <Route path="/orders" element={<Orders />} />
+      <Route element={<RequireRole role="admin" />}>
+        <Route element={<AdminLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/products/new" element={<AddProducts />} />
+          <Route path="/products/:id/edit" element={<EditProducts />} />
+          <Route path="/orders" element={<Orders />} />
+        </Route>
       </Route>
 
 
@@ -61,8 +67,14 @@ export default function App() {
         <Route index element={<StoreHome />} />
         <Route path="shop" element={<Shop />} />
         <Route path="cart" element={<Cart />} />
-        <Route path="checkout" element={<Checkout />} />
-        <Route path="order-success" element={<OrderSuccess />} />
+        <Route element={<RequireRole role="authenticated" />}>
+          <Route path="checkout" element={<Checkout />} />
+          <Route path="orders" element={<CustomerOrders />} />
+          <Route path="account" element={<CustomerAccount />} />
+          <Route path="order-success" element={<OrderSuccess />} />
+          <Route path="order-success/:orderId" element={<OrderSuccess />} />
+        </Route>
+        <Route path="contact" element={<StoreContact />} />
       </Route>
     </Routes>
 
